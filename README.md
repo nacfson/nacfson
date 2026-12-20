@@ -16,23 +16,6 @@
 
 ---
 
-## 🏗 Platform architecture
-
-I design, build, and operate a multi-tenant Kubernetes platform on GKE that hosts every project below. It is provisioned with Terraform, reconciled from Git by FluxCD, and publishes a public status page.
-
-![Platform architecture](architecture.png)
-
-- **Infrastructure as code** — three Terraform roots (`bootstrap → project → gke`) provision the VPC, the zonal GKE Standard cluster (on-demand + spot node pools), a reserved static ingress IP, the single internet firewall opening (TCP 80/443), a Cloud KMS key, and a public Artifact Registry.
-- **Edge** — `8.230.0.199:443` → GKE L4 pass-through load balancer → Traefik v3, with TLS from cert-manager + Let's Encrypt. Public routes are limited to `/` and `/api/status` on the status host.
-- **Identity** — shared Google-backed SSO with Keycloak and a zero-dependency Go auth gateway (ForwardAuth, fails closed).
-- **Tenancy** — one namespace per project, Kubernetes Restricted Pod Security, NetworkPolicy boundaries (cross-namespace ingress only from `platform/traefik`), and strict 1/n CPU and memory budgets enforced by a preflight gate.
-- **Secrets** — OpenBao (Vault) with Cloud KMS auto-unseal. Apps never hold backend credentials; they call internal Vault proxies (db / AI / notify).
-- **GitOps** — FluxCD reconciles the cluster from `nacfson_pipeline` in dependency-ordered layers. Every PR passes render validation, kubeconform, policy invariants, and an architecture-doc sync hook.
-- **Data & observability** — PostgreSQL per tenant; a 3-broker Kafka cluster, Loki, and Grafana on Oracle Cloud (private over WireGuard); Fluent Bit → Kafka → error detector → ops relay → Discord alerts.
-- **Public status page** — `status.nacfson.cloud`: Go 1.22 stdlib service polling project pods every 30 seconds, with a 90-day uptime history.
-
----
-
 ## 🚀 Projects
 
 <table>
