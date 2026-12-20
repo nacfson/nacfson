@@ -6,12 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/nacfson"><img src="https://img.shields.io/badge/GitHub-nacfson-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub"></a>
-  <a href="https://status.nacfson.cloud"><img src="https://img.shields.io/badge/Status-status.nacfson.cloud-2EA44F?style=flat-square&logo=statuspage&logoColor=white" alt="Live status"></a>
-</p>
-
-<p align="center">
-  <b>🟢 Live:</b> <a href="https://status.nacfson.cloud">status.nacfson.cloud</a> — real-time platform status and 90-day uptime
+  <a href="https://status.nacfson.cloud"><img src="https://img.shields.io/badge/%F0%9F%9F%A2%20Live%20status-status.nacfson.cloud-2EA44F?style=flat-square" alt="Live status"></a>
 </p>
 
 ---
