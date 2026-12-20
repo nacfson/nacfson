@@ -20,31 +20,7 @@
 
 I design, build, and operate a multi-tenant Kubernetes platform on GKE that hosts every project below. It is provisioned with Terraform, reconciled from Git by FluxCD, and publishes a public status page.
 
-```mermaid
-flowchart TB
-  B(["Browser"]) -->|HTTPS 443| LB["GKE L4 LB · 8.230.0.199"]
-  LB --> Traefik
-
-  subgraph GKE["GKE Standard · nacfson-pipeline · asia-northeast3-a"]
-    Traefik["Traefik v3 · TLS · IngressRoute"]
-    Auth["Go auth gateway + Keycloak SSO"]
-    Status["status-page · Go stdlib"]
-    PN["proj-pn · Project PN"]
-    Health["proj-health"]
-    Blog["proj-blog"]
-    Vault["OpenBao (Vault) · Cloud KMS auto-unseal"]
-    Traefik -->|ForwardAuth| Auth
-    Traefik --> Status
-    Traefik --> PN
-    Traefik --> Health
-    Traefik --> Blog
-    Status -.->|polls Pod status| PN
-    PN -.->|vault proxies · db / AI / notify| Vault
-  end
-
-  Git["GitHub · nacfson_pipeline<br/>FluxCD layers + CI gates"] -.->|reconciles| GKE
-  TF["Terraform · bootstrap → project → gke"] -.->|provisions| GKE
-```
+![Platform architecture](architecture.png)
 
 - **Infrastructure as code** — three Terraform roots (`bootstrap → project → gke`) provision the VPC, the zonal GKE Standard cluster (on-demand + spot node pools), a reserved static ingress IP, the single internet firewall opening (TCP 80/443), a Cloud KMS key, and a public Artifact Registry.
 - **Edge** — `8.230.0.199:443` → GKE L4 pass-through load balancer → Traefik v3, with TLS from cert-manager + Let's Encrypt. Public routes are limited to `/` and `/api/status` on the status host.
