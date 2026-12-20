@@ -22,38 +22,28 @@ I design, build, and operate a multi-tenant Kubernetes platform on GKE that host
 
 ```mermaid
 flowchart TB
-  User(["Browser"]) -->|HTTPS 443| LB["Static IP 8.230.0.199<br/>GKE L4 load balancer"]
+  B(["Browser"]) -->|HTTPS 443| LB["GKE L4 LB · 8.230.0.199"]
   LB --> Traefik
 
   subgraph GKE["GKE Standard · nacfson-pipeline · asia-northeast3-a"]
     Traefik["Traefik v3 · TLS · IngressRoute"]
     Auth["Go auth gateway + Keycloak SSO"]
     Status["status-page · Go stdlib"]
-    subgraph PROJECTS["proj-* namespaces"]
-      PN["proj-pn · Project PN"]
-      Health["proj-health"]
-      Blog["proj-blog"]
-    end
+    PN["proj-pn · Project PN"]
+    Health["proj-health"]
+    Blog["proj-blog"]
     Vault["OpenBao (Vault) · Cloud KMS auto-unseal"]
-    Traefik -->|"ForwardAuth"| Auth
+    Traefik -->|ForwardAuth| Auth
+    Traefik --> Status
     Traefik --> PN
     Traefik --> Health
     Traefik --> Blog
-    Traefik --> Status
-    Status -.->|"polls Pod status"| PROJECTS
-    PROJECTS -.->|"vault proxies · db / AI / notify"| Vault
+    Status -.->|polls Pod status| PN
+    PN -.->|vault proxies · db / AI / notify| Vault
   end
 
-  subgraph OCI["Oracle Cloud · Kafka + observability"]
-    Kafka["Kafka · 3-broker KRaft"]
-    Loki["Loki + Grafana"]
-  end
-
-  PROJECTS -.->|"logs"| Kafka
-  Kafka --> Loki
-
-  TF["Terraform · bootstrap → project → gke"] -->|"provisions"| GKE
-  Git["GitHub · nacfson_pipeline<br/>FluxCD layers + CI gates"] -->|"reconciles"| GKE
+  Git["GitHub · nacfson_pipeline<br/>FluxCD layers + CI gates"] -.->|reconciles| GKE
+  TF["Terraform · bootstrap → project → gke"] -.->|provisions| GKE
 ```
 
 - **Infrastructure as code** — three Terraform roots (`bootstrap → project → gke`) provision the VPC, the zonal GKE Standard cluster (on-demand + spot node pools), a reserved static ingress IP, the single internet firewall opening (TCP 80/443), a Cloud KMS key, and a public Artifact Registry.
